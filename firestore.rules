@@ -1,0 +1,238 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'junejay503@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidUserAccount(data, userId) {
+      return data.keys().hasAll([
+        'uid',
+        'email',
+        'displayName',
+        'role',
+        'accountPaid',
+        'planId',
+        'creditsBalance',
+        'totalCreditsPurchased',
+        'totalCreditsSpent',
+        'walletToken',
+        'preferredTier',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid',
+        'email',
+        'displayName',
+        'role',
+        'accountPaid',
+        'planId',
+        'trialClaimed',
+        'creditsBalance',
+        'totalCreditsPurchased',
+        'totalCreditsSpent',
+        'walletToken',
+        'preferredTier',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      isValidId(data.uid) &&
+      data.uid == userId &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 320 &&
+      data.displayName is string && data.displayName.size() <= 120 &&
+      data.role in ['user', 'admin'] &&
+      data.accountPaid is bool &&
+      data.planId in ['none', 'trial', 'starter', 'builder', 'studio', 'owner'] &&
+      (!('trialClaimed' in data) || data.trialClaimed is bool) &&
+      data.creditsBalance is int && data.creditsBalance >= 0 && data.creditsBalance <= 1000000 &&
+      data.totalCreditsPurchased is int && data.totalCreditsPurchased >= 0 && data.totalCreditsPurchased <= 10000000 &&
+      data.totalCreditsSpent is int && data.totalCreditsSpent >= 0 && data.totalCreditsSpent <= 10000000 &&
+      data.walletToken is string && data.walletToken.size() <= 8192 &&
+      data.preferredTier in ['auto', 'open_source', 'pro'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidMission(data, userId) {
+      return data.keys().hasAll([
+        'id',
+        'ownerId',
+        'promptSummary',
+        'modelUsed',
+        'providerType',
+        'tier',
+        'creditsCharged',
+        'status',
+        'services',
+        'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id',
+        'ownerId',
+        'promptSummary',
+        'modelUsed',
+        'providerType',
+        'tier',
+        'creditsCharged',
+        'status',
+        'services',
+        'createdAt'
+      ]) &&
+      isValidId(data.id) &&
+      isValidId(data.ownerId) &&
+      data.ownerId == userId &&
+      data.ownerId == request.auth.uid &&
+      data.promptSummary is string && data.promptSummary.size() >= 1 && data.promptSummary.size() <= 500 &&
+      data.modelUsed is string && data.modelUsed.size() >= 1 && data.modelUsed.size() <= 120 &&
+      data.providerType in ['open_source', 'gemini'] &&
+      data.tier in ['standard', 'pro'] &&
+      data.creditsCharged is int && data.creditsCharged >= 0 && data.creditsCharged <= 100 &&
+      data.status in ['completed', 'pending_confirmation', 'failed'] &&
+      data.services is list && data.services.size() <= 6 &&
+      (data.services.size() == 0 || data.services[0] is string) &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidPayment(data, userId) {
+      return data.keys().hasAll([
+        'id',
+        'ownerId',
+        'stripeSessionId',
+        'packId',
+        'amountEur',
+        'creditsGranted',
+        'status',
+        'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id',
+        'ownerId',
+        'stripeSessionId',
+        'packId',
+        'amountEur',
+        'creditsGranted',
+        'status',
+        'createdAt'
+      ]) &&
+      isValidId(data.id) &&
+      isValidId(data.ownerId) &&
+      data.ownerId == userId &&
+      data.ownerId == request.auth.uid &&
+      data.stripeSessionId is string && data.stripeSessionId.size() >= 1 && data.stripeSessionId.size() <= 200 &&
+      data.packId in ['starter', 'builder', 'studio', 'owner'] &&
+      (data.amountEur is int || data.amountEur is float) && data.amountEur >= 0 && data.amountEur <= 100000 &&
+      data.creditsGranted is int && data.creditsGranted >= 0 && data.creditsGranted <= 1000000 &&
+      data.status == 'paid' &&
+      data.createdAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserAccount(incoming(), userId) &&
+        (incoming().role == 'user' || isAdmin()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidUserAccount(incoming(), userId) &&
+        (
+          isAdmin() ||
+          (
+            isOwner(userId) &&
+            incoming().uid == existing().uid &&
+            incoming().email == existing().email &&
+            incoming().role == existing().role &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().updatedAt == request.time &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName',
+              'accountPaid',
+              'planId',
+              'trialClaimed',
+              'creditsBalance',
+              'totalCreditsPurchased',
+              'totalCreditsSpent',
+              'walletToken',
+              'preferredTier',
+              'updatedAt'
+            ]) &&
+            (!('trialClaimed' in existing()) || existing().trialClaimed == false || incoming().trialClaimed == true)
+          )
+        );
+
+      allow delete: if isAdmin();
+
+      match /missions/{missionId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(missionId) && (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+
+        allow create: if isVerifiedUser() &&
+          isValidId(userId) &&
+          isValidId(missionId) &&
+          isOwner(userId) &&
+          isValidMission(incoming(), userId) &&
+          incoming().id == missionId &&
+          exists(/databases/$(database)/documents/users/$(userId)) &&
+          incoming().createdAt == request.time;
+
+        allow update: if isAdmin() && isValidId(userId) && isValidId(missionId) && isValidMission(incoming(), userId);
+        allow delete: if isAdmin() && isValidId(userId) && isValidId(missionId);
+      }
+
+      match /payments/{paymentId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(paymentId) && (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+
+        allow create: if isVerifiedUser() &&
+          isValidId(userId) &&
+          isValidId(paymentId) &&
+          isOwner(userId) &&
+          isValidPayment(incoming(), userId) &&
+          incoming().id == paymentId &&
+          exists(/databases/$(database)/documents/users/$(userId)) &&
+          incoming().createdAt == request.time;
+
+        allow update, delete: if false;
+      }
+    }
+  }
+}

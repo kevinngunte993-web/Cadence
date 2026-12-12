@@ -1,0 +1,212 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Paid Cadence user account, mission credit wallet, and server-signed ledger proof.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 320
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "admin"]
+        },
+        "accountPaid": {
+          "type": "boolean"
+        },
+        "planId": {
+          "type": "string",
+          "enum": ["none", "trial", "starter", "builder", "studio", "owner"]
+        },
+        "trialClaimed": {
+          "type": "boolean"
+        },
+        "creditsBalance": {
+          "type": "integer"
+        },
+        "totalCreditsPurchased": {
+          "type": "integer"
+        },
+        "totalCreditsSpent": {
+          "type": "integer"
+        },
+        "walletToken": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 8192
+        },
+        "preferredTier": {
+          "type": "string",
+          "enum": ["auto", "open_source", "pro"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "role",
+        "accountPaid",
+        "planId",
+        "creditsBalance",
+        "totalCreditsPurchased",
+        "totalCreditsSpent",
+        "walletToken",
+        "preferredTier",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MissionRecord": {
+      "title": "MissionRecord",
+      "description": "Audit record of an AI mission executed by Cadence, model routed, and credits charged.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "promptSummary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "modelUsed": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "providerType": {
+          "type": "string",
+          "enum": ["open_source", "gemini"]
+        },
+        "tier": {
+          "type": "string",
+          "enum": ["standard", "pro"]
+        },
+        "creditsCharged": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["completed", "pending_confirmation", "failed"]
+        },
+        "services": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "promptSummary",
+        "modelUsed",
+        "providerType",
+        "tier",
+        "creditsCharged",
+        "status",
+        "services",
+        "createdAt"
+      ]
+    },
+    "PaymentRecord": {
+      "title": "PaymentRecord",
+      "description": "Immutable record of a verified Stripe activation or credit pack purchase.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "stripeSessionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "packId": {
+          "type": "string",
+          "enum": ["starter", "builder", "studio", "owner"]
+        },
+        "amountEur": {
+          "type": "number"
+        },
+        "creditsGranted": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["paid"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "stripeSessionId",
+        "packId",
+        "amountEur",
+        "creditsGranted",
+        "status",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Private user account profile and signed credit wallet state."
+    },
+    "/users/{userId}/missions/{missionId}": {
+      "schema": { "$ref": "#/entities/MissionRecord" },
+      "description": "Per-user mission execution history and credit usage ledger."
+    },
+    "/users/{userId}/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentRecord" },
+      "description": "Immutable per-user Stripe activation and top-up receipts."
+    }
+  }
+}

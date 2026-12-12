@@ -1,0 +1,6 @@
+{
+  "name": "Cadence — Assistant Exécutif",
+  "description": "Agent d'ingénierie autonome connecté à VS Code, GitHub et Vercel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
