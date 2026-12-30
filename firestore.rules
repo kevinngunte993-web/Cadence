@@ -119,7 +119,7 @@ service cloud.firestore {
       data.modelUsed is string && data.modelUsed.size() >= 1 && data.modelUsed.size() <= 120 &&
       data.providerType in ['open_source', 'gemini'] &&
       data.tier in ['standard', 'pro'] &&
-      data.creditsCharged is int && data.creditsCharged >= 0 && data.creditsCharged <= 100 &&
+      data.creditsCharged is int && data.creditsCharged >= 0 && data.creditsCharged <= 200 &&
       data.status in ['completed', 'pending_confirmation', 'failed'] &&
       data.services is list && data.services.size() <= 6 &&
       (data.services.size() == 0 || data.services[0] is string) &&

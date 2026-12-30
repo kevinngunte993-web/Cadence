@@ -115,7 +115,8 @@
           "enum": ["standard", "pro"]
         },
         "creditsCharged": {
-          "type": "integer"
+          "type": "integer",
+          "description": "Variable mission cost between 1 and 200 credits based on complexity."
         },
         "status": {
           "type": "string",
