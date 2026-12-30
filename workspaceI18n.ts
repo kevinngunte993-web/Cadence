@@ -149,6 +149,9 @@ export interface WorkspaceTranslations {
     shortcutCmdK: string;
     shortcutEnter: string;
     openBillingBtn: string;
+    exportCodeTitle: string;
+    exportCodeDesc: string;
+    exportCodeBtn: string;
   };
   commandModal: {
     placeholder: string;
@@ -317,6 +320,10 @@ export const WORKSPACE_TRANSLATIONS: Record<AppLanguage, WorkspaceTranslations> 
       shortcutCmdK: 'Ouvrir la palette de commandes rapide',
       shortcutEnter: 'Envoyer l’instruction (Maj+Entrée pour nouvelle ligne)',
       openBillingBtn: 'Voir crédits & facturation',
+      exportCodeTitle: 'Exporter le code source complet',
+      exportCodeDesc:
+        'Téléchargez l’archive .zip complète du projet incluant toutes les nouvelles interfaces, le backend et la configuration (sans clés secrètes).',
+      exportCodeBtn: 'Télécharger le code complet (.zip)',
     },
     commandModal: {
       placeholder: 'Rechercher une page, une action rapide ou une conversation...',
@@ -482,6 +489,10 @@ export const WORKSPACE_TRANSLATIONS: Record<AppLanguage, WorkspaceTranslations> 
       shortcutCmdK: 'Open quick command palette',
       shortcutEnter: 'Send prompt (Shift+Enter for new line)',
       openBillingBtn: 'Open credits & billing',
+      exportCodeTitle: 'Export complete source code',
+      exportCodeDesc:
+        'Download the full workspace .zip archive containing all redesigned interfaces, backend routes, and configuration (excluding secret keys).',
+      exportCodeBtn: 'Download full code (.zip)',
     },
     commandModal: {
       placeholder: 'Search pages, quick actions, or conversations...',
@@ -647,6 +658,10 @@ export const WORKSPACE_TRANSLATIONS: Record<AppLanguage, WorkspaceTranslations> 
       shortcutCmdK: 'Abrir paleta de comandos rápida',
       shortcutEnter: 'Enviar solicitud (Shift+Enter para nueva línea)',
       openBillingBtn: 'Ver créditos y pagos',
+      exportCodeTitle: 'Exportar código fuente completo',
+      exportCodeDesc:
+        'Descarga el archivo .zip completo del proyecto con todas las nuevas interfaces, backend y configuración (sin claves secretas).',
+      exportCodeBtn: 'Descargar código completo (.zip)',
     },
     commandModal: {
       placeholder: 'Buscar páginas, acciones rápidas o conversaciones...',
@@ -807,6 +822,9 @@ export const WORKSPACE_TRANSLATIONS: Record<AppLanguage, WorkspaceTranslations> 
       shortcutCmdK: '打开快速命令面板',
       shortcutEnter: '发送指令（Shift+Enter 换行）',
       openBillingBtn: '前往积分与账单',
+      exportCodeTitle: '导出完整源代码',
+      exportCodeDesc: '下载包含所有全新界面、后端路由与配置的完整项目 .zip 压缩包（不含私密密钥）。',
+      exportCodeBtn: '下载完整代码 (.zip)',
     },
     commandModal: {
       placeholder: '搜索页面、快捷操作或历史对话...',
@@ -970,6 +988,10 @@ export const WORKSPACE_TRANSLATIONS: Record<AppLanguage, WorkspaceTranslations> 
       shortcutCmdK: 'त्वरित कमांड पैलेट खोलें',
       shortcutEnter: 'संदेश भेजें (नई लाइन के लिए Shift+Enter)',
       openBillingBtn: 'क्रेडिट और बिलिंग खोलें',
+      exportCodeTitle: 'पूरा सोर्स कोड एक्सपोर्ट करें',
+      exportCodeDesc:
+        'सभी नए इंटरफ़ेस, बैकएंड और कॉन्फ़िगरेशन वाला पूरा प्रोजेक्ट .zip आर्काइव डाउनलोड करें (गोपनीय कुंजियों के बिना)।',
+      exportCodeBtn: 'पूरा कोड डाउनलोड करें (.zip)',
     },
     commandModal: {
       placeholder: 'पेज, त्वरित कार्य या बातचीत खोजें...',

@@ -383,7 +383,7 @@ export function Sidebar({
             </div>
           </button>
 
-          {import.meta.env.DEV && !collapsed && (
+          {!collapsed && (
             <button
               type="button"
               onClick={onDownloadZip}

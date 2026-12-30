@@ -1678,23 +1678,21 @@ export default function App() {
                 </button>
               )}
 
-              {import.meta.env.DEV && (
-                <button
-                  type="button"
-                  onClick={handleDownloadZip}
-                  disabled={downloadingZip}
-                  className="hidden md:inline-flex items-center gap-1.5 h-9 px-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-[#11192D] border border-slate-200 dark:border-slate-700/80 rounded-lg hover:bg-slate-50 dark:hover:bg-[#17223B] transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
-                  title={t.sidebar.downloadZip}
-                  aria-label={t.sidebar.downloadZip}
-                >
-                  {downloadingZip ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" aria-hidden="true" />
-                  ) : (
-                    <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  )}
-                  <span className="hidden xl:inline">Code (.zip)</span>
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={handleDownloadZip}
+                disabled={downloadingZip}
+                className="hidden md:inline-flex items-center gap-1.5 h-9 px-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-[#11192D] border border-slate-200 dark:border-slate-700/80 rounded-lg hover:bg-slate-50 dark:hover:bg-[#17223B] transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
+                title={t.sidebar.downloadZip}
+                aria-label={t.sidebar.downloadZip}
+              >
+                {downloadingZip ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" aria-hidden="true" />
+                ) : (
+                  <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                )}
+                <span className="hidden xl:inline">Code (.zip)</span>
+              </button>
 
               <ThemeSwitcher theme={theme} onToggle={handleToggleTheme} />
 
@@ -1707,7 +1705,7 @@ export default function App() {
             </div>
           </header>
 
-          {import.meta.env.DEV && zipError && (
+          {zipError && (
             <div className="bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200 dark:border-amber-500/40 px-4 sm:px-8 py-2.5 flex items-center justify-between gap-4 text-xs text-amber-900 dark:text-amber-200 shrink-0">
               <span>{zipError}</span>
               <button
@@ -1926,6 +1924,9 @@ export default function App() {
                     onSignOut={() => void handleGoogleLogout()}
                     onOpenConnections={() => setActiveView('connections')}
                     onOpenBilling={() => setActiveView('billing')}
+                    downloadingZip={downloadingZip}
+                    zipError={zipError}
+                    onDownloadZip={handleDownloadZip}
                   />
                 </main>
               )}

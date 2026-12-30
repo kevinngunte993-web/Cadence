@@ -1,15 +1,40 @@
+import { getFirebaseIdToken } from './googleAuth';
+
 export async function downloadProjectZip(): Promise<{ ok: true } | { ok: false; message: string }> {
   try {
-    const res = await fetch('/__download-cadence-v0.zip', {
+    const idToken = await getFirebaseIdToken().catch(() => null);
+    const headers: Record<string, string> = {};
+    if (idToken) {
+      headers['x-firebase-id-token'] = idToken;
+    }
+
+    let res = await fetch('/api/project-zip', {
       credentials: 'same-origin',
+      headers,
     });
+
+    if (res.status === 404 && import.meta.env.DEV) {
+      res = await fetch('/__download-cadence-v0.zip', {
+        credentials: 'same-origin',
+      });
+    }
+
     if (!res.ok) {
+      let serverError = '';
+      try {
+        const data = (await res.json()) as { error?: string };
+        if (typeof data?.error === 'string' && data.error.trim()) {
+          serverError = data.error.trim();
+        }
+      } catch {
+        // Ignore JSON parse errors on non-JSON responses
+      }
+
       return {
         ok: false,
         message:
-          "Le téléchargement depuis l'aperçu a été refusé (" +
-          res.status +
-          "). Utilisez le bouton Télécharger (flèche vers le bas) ou GitHub tout en haut de la barre Google AI Studio.",
+          serverError ||
+          `Le téléchargement a été refusé (${res.status}). Connectez-vous avec Google ou utilisez le menu Exporter de Google AI Studio.`,
       };
     }
 
@@ -19,7 +44,7 @@ export async function downloadProjectZip(): Promise<{ ok: true } | { ok: false; 
       return {
         ok: false,
         message:
-          "L'aperçu Google bloque ce téléchargement. Utilisez le bouton Télécharger (flèche vers le bas) ou GitHub tout en haut de la barre Google AI Studio.",
+          "L'aperçu bloque ce téléchargement ou la réponse n'est pas une archive ZIP valide. Utilisez le bouton Télécharger d'AI Studio ou GitHub.",
       };
     }
 
@@ -27,7 +52,7 @@ export async function downloadProjectZip(): Promise<{ ok: true } | { ok: false; 
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'cadence-v0.zip';
+    link.download = 'cadence-workspace.zip';
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -37,7 +62,7 @@ export async function downloadProjectZip(): Promise<{ ok: true } | { ok: false; 
     return {
       ok: false,
       message:
-        "Impossible de télécharger depuis cet aperçu. Utilisez le bouton Télécharger (flèche vers le bas) ou GitHub tout en haut de la barre Google AI Studio.",
+        'Impossible de télécharger l’archive depuis cet aperçu. Utilisez le bouton Télécharger d’AI Studio ou GitHub.',
     };
   }
 }

@@ -51,6 +51,7 @@ import {
   verifyStripeCheckoutSession,
   type VerifiedFirebaseUser,
 } from './billing.ts';
+import { buildProjectZipBuffer, hasProjectSources } from './devZip.ts';
 import type { AppLanguage, PreferredAiTier, WorkspaceBriefing } from '../src/types.ts';
 import { estimateMissionCost } from '../src/lib/creditPricing.ts';
 
@@ -167,6 +168,29 @@ async function requireVerifiedFirebaseUser(
 
 app.get('/api/health', (_req: Request, res: Response) => {
   res.json({ ok: true });
+});
+
+app.get('/api/project-zip', async (req: Request, res: Response) => {
+  if (process.env.NODE_ENV === 'production') {
+    const fbUser = await requireVerifiedFirebaseUser(req, res);
+    if (!fbUser) return;
+  }
+
+  const rootDir = process.cwd();
+  if (!hasProjectSources(rootDir)) {
+    res.status(404).json({
+      error:
+        'Les fichiers sources complets ne sont pas disponibles sur cet environnement hébergé. Téléchargez le projet depuis l’aperçu AI Studio ou GitHub.',
+    });
+    return;
+  }
+
+  const zipBuffer = buildProjectZipBuffer(rootDir);
+  res.setHeader('Content-Type', 'application/zip');
+  res.setHeader('Content-Disposition', 'attachment; filename="cadence-workspace.zip"');
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Content-Length', String(zipBuffer.length));
+  res.send(zipBuffer);
 });
 
 app.get('/api/auth/url', handleGetGitHubAuthUrl);

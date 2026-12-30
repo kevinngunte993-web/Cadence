@@ -11,7 +11,8 @@ async function startServer() {
     app.get('/__download-cadence-v0.zip', (_req: Request, res: Response) => {
       const zipBuffer = buildProjectZipBuffer(process.cwd());
       res.setHeader('Content-Type', 'application/zip');
-      res.setHeader('Content-Disposition', 'attachment; filename="cadence-v0.zip"');
+      res.setHeader('Content-Disposition', 'attachment; filename="cadence-workspace.zip"');
+      res.setHeader('Cache-Control', 'no-store');
       res.setHeader('Content-Length', String(zipBuffer.length));
       res.send(zipBuffer);
     });

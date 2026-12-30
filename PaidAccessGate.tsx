@@ -113,7 +113,7 @@ export function PaidAccessGate({
           </div>
 
           <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-            {import.meta.env.DEV && (
+            {(import.meta.env.DEV || Boolean(user)) && (
               <button
                 type="button"
                 onClick={handleDownloadZip}

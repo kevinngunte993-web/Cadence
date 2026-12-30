@@ -3,8 +3,10 @@ import {
   Bot,
   Check,
   Coins,
+  Download,
   HelpCircle,
   Link2,
+  Loader2,
   LogOut,
   Moon,
   Palette,
@@ -50,6 +52,9 @@ interface SettingsViewProps {
   onSignOut: () => void;
   onOpenConnections: () => void;
   onOpenBilling: () => void;
+  downloadingZip: boolean;
+  zipError: string | null;
+  onDownloadZip: () => void;
 }
 
 export function SettingsView({
@@ -73,6 +78,9 @@ export function SettingsView({
   onSignOut,
   onOpenConnections,
   onOpenBilling,
+  downloadingZip,
+  zipError,
+  onDownloadZip,
 }: SettingsViewProps) {
   const [section, setSection] = useState<SettingsSection>('profile');
 
@@ -173,6 +181,33 @@ export function SettingsView({
                   >
                     <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>{t.signOut}</span>
+                  </button>
+                </div>
+
+                <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
+                  <div className="space-y-0.5 max-w-md">
+                    <p className="text-xs font-semibold text-[#0D1321] dark:text-white">
+                      {t.exportCodeTitle}
+                    </p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                      {t.exportCodeDesc}
+                    </p>
+                    {zipError && (
+                      <p className="text-xs text-amber-700 dark:text-amber-300 pt-1">{zipError}</p>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={onDownloadZip}
+                    disabled={downloadingZip}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white bg-[#0D1321] dark:bg-blue-600 rounded-xl hover:bg-[#172138] dark:hover:bg-blue-500 disabled:opacity-60 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    {downloadingZip ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" aria-hidden="true" />
+                    ) : (
+                      <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    )}
+                    <span>{t.exportCodeBtn}</span>
                   </button>
                 </div>
               </div>

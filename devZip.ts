@@ -2,8 +2,28 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 
-const EXCLUDED_DIRS = new Set(['node_modules', 'dist', '.git', '.vercel', '.aistudio']);
-const EXCLUDED_FILES = new Set(['bun.lock']);
+const EXCLUDED_DIRS = new Set([
+  'node_modules',
+  'dist',
+  '.git',
+  '.vercel',
+  '.aistudio',
+  'api',
+  'coverage',
+  'tmp',
+  'logs',
+]);
+const EXCLUDED_FILES = new Set(['bun.lock', '.DS_Store', 'Thumbs.db']);
+const SENSITIVE_EXTS = new Set(['.pem', '.key', '.p12', '.pfx', '.sqlite', '.db', '.log']);
+
+function isExcludedFile(fileName: string): boolean {
+  if (EXCLUDED_FILES.has(fileName)) return true;
+  if (fileName.startsWith('.env') && fileName !== '.env.example') return true;
+  if (fileName.startsWith('serviceAccount') && fileName.endsWith('.json')) return true;
+  if (fileName.startsWith('cadence-') && fileName.endsWith('.zip')) return true;
+  const ext = path.extname(fileName).toLowerCase();
+  return SENSITIVE_EXTS.has(ext);
+}
 
 function makeCrc32Table(): Uint32Array {
   const table = new Uint32Array(256);
@@ -40,26 +60,38 @@ function toDosDateTime(date: Date): { dosTime: number; dosDate: number } {
   return { dosTime, dosDate };
 }
 
+export function hasProjectSources(rootDir: string): boolean {
+  const resolvedRoot = path.resolve(rootDir);
+  return (
+    fs.existsSync(path.join(resolvedRoot, 'src')) &&
+    fs.existsSync(path.join(resolvedRoot, 'package.json'))
+  );
+}
+
 function collectProjectFiles(
   rootDir: string,
   currentDir = rootDir
 ): Array<{ relPath: string; fullPath: string; mtime: Date }> {
+  const resolvedRoot = path.resolve(rootDir);
   const entries = fs.readdirSync(currentDir, { withFileTypes: true });
   const files: Array<{ relPath: string; fullPath: string; mtime: Date }> = [];
 
   for (const entry of entries) {
-    const fullPath = path.join(currentDir, entry.name);
-    const relPath = path.relative(rootDir, fullPath).split(path.sep).join('/');
+    if (entry.isSymbolicLink()) continue;
+
+    const fullPath = path.resolve(currentDir, entry.name);
+    if (!fullPath.startsWith(resolvedRoot + path.sep)) continue;
+
+    const relPath = path.relative(resolvedRoot, fullPath).split(path.sep).join('/');
 
     if (entry.isDirectory()) {
       if (EXCLUDED_DIRS.has(entry.name)) continue;
-      files.push(...collectProjectFiles(rootDir, fullPath));
+      files.push(...collectProjectFiles(resolvedRoot, fullPath));
       continue;
     }
 
     if (!entry.isFile()) continue;
-    if (EXCLUDED_FILES.has(entry.name)) continue;
-    if (entry.name.startsWith('.env') && entry.name !== '.env.example') continue;
+    if (isExcludedFile(entry.name)) continue;
 
     const stat = fs.statSync(fullPath);
     files.push({ relPath, fullPath, mtime: stat.mtime });
@@ -81,7 +113,7 @@ export function buildProjectZipBuffer(rootDir: string): Buffer {
     const payload = useStore ? raw : deflated;
     const method = useStore ? 0 : 8;
 
-    const nameBuf = Buffer.from(`cadence-v0/${file.relPath}`, 'utf8');
+    const nameBuf = Buffer.from(`cadence-workspace/${file.relPath}`, 'utf8');
     const crc = crc32(raw);
     const { dosTime, dosDate } = toDosDateTime(file.mtime);
     const hasNonAscii = /[^\x00-\x7f]/.test(file.relPath);
